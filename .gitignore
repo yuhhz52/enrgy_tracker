@@ -1,0 +1,7 @@
+.idea/
+*.iml
+target/
+.mvn/
+docker/mysql/
+.DS_Store
+.env
