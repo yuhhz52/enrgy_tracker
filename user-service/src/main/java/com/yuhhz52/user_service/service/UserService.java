@@ -16,8 +16,7 @@ public class UserService {
     }
 
     public UserDto createUser(UserDto userDto){
-        log.info("Creating user:{}", userDto);
-        final User   createUser = User.builder()
+        final User createUser = User.builder()
                 .name(userDto.getName())
                 .surname(userDto.getSurname())
                 .email(userDto.getEmail())
@@ -29,6 +28,34 @@ public class UserService {
          final User saved = userRepository.save(createUser);
          return  toDto(saved);
     }
+
+    public UserDto getUserById(Long id) {
+        return userRepository.findById(id)
+                .map(this::toDto)
+                .orElse(null);
+    }
+
+    public void updateUser(Long id, UserDto userDto) {
+        User existingUser = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+
+        existingUser.setName(userDto.getName());
+        existingUser.setSurname(userDto.getSurname());
+        existingUser.setEmail(userDto.getEmail());
+        existingUser.setAddress(userDto.getAddress());
+        existingUser.setAlerting(userDto.isAlerting());
+        existingUser.setEnergyAlertingThreshold(userDto.getEnergyAlertingThreshold());
+
+        userRepository.save(existingUser);
+    }
+
+    public void deleteUser(Long id) {
+        User existingUser = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        userRepository.delete(existingUser);
+    }
+
+
     private UserDto toDto(User user){
         return UserDto.builder()
                 .id(user.getId())
@@ -40,4 +67,6 @@ public class UserService {
                 .energyAlertingThreshold(user.getEnergyAlertingThreshold())
                 .build();
     }
+
+
 }
