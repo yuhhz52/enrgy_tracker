@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: device-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/energy_tracker
+    username: huy_user
+    password: huy_password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8081
