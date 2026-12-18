@@ -2,20 +2,24 @@ package com.yuhhz52.user_service;
 
 import com.yuhhz52.user_service.entity.User;
 import com.yuhhz52.user_service.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestConstructor;
+
 @Slf4j
 @SpringBootTest
 @Disabled
+@RequiredArgsConstructor
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class UserServiceApplicationTests {
 
 	private static final int NUMBER_OF_USERS = 10;
 
-	@Autowired
-	private UserRepository userRepository;
+
+	private final UserRepository userRepository;
 
 	@Test
 	void contextLoads() {

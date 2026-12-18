@@ -3,17 +3,14 @@ package com.yuhhz52.user_service.service;
 import com.yuhhz52.user_service.dto.UserDto;
 import com.yuhhz52.user_service.entity.User;
 import com.yuhhz52.user_service.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-@Slf4j
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
-
-    public UserService(UserRepository userRepository){
-        this.userRepository = userRepository;
-    }
 
     public UserDto createUser(UserDto userDto){
         final User createUser = User.builder()

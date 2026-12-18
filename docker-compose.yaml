@@ -11,5 +11,90 @@ services:
       - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - mysql_data:/var/lib/mysql
 
+  kafka:
+    container_name: kafka
+    image: apache/kafka:latest
+    ports:
+      - "9092:9092"  # Listener nội bộ (mạng Docker)
+      - "9094:9094"  # Listener bên ngoài (máy host)
+
+    environment:
+      ############################################
+      # Metadata KRaft & Định danh Node
+      ############################################
+      # ID duy nhất của node Kafka này
+      KAFKA_NODE_ID: 1
+      # ID định danh duy nhất của cluster Kafka (bắt buộc với chế độ KRaft)
+      KAFKA_CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qq'
+      # Vai trò của node: instance này đóng vai trò VỪA là broker VỪA là controller
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+
+      ############################################
+      # Cấu hình Controller Quorum (Raft)
+      ############################################
+      # Danh sách các node controller tạo thành quorum Raft
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:9093'
+      # Tên listener mà controller dùng để giao tiếp Raft nội bộ
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+
+      ############################################
+      # Network Listeners (Nội bộ, Bên ngoài & Controller)
+      ############################################
+      # Định nghĩa tất cả các endpoint listener cho node Kafka này
+      KAFKA_LISTENERS: >
+        PLAINTEXT://0.0.0.0:9092,
+        EXTERNAL://0.0.0.0:9094,
+        CONTROLLER://0.0.0.0:9093
+
+      # Địa chỉ mà mỗi listener quảng bá cho client khi kết nối
+      # Nội bộ (các container Docker): kafka:9092
+      # Bên ngoài (máy host): localhost:9094
+      KAFKA_ADVERTISED_LISTENERS: >
+        PLAINTEXT://kafka:9092,
+        EXTERNAL://localhost:9094
+
+      # Ánh xạ tên listener với giao thức bảo mật tương ứng
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: >
+        CONTROLLER:PLAINTEXT,
+        PLAINTEXT:PLAINTEXT,
+        EXTERNAL:PLAINTEXT
+
+      # Listener mà các broker dùng để giao tiếp với nhau
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+
+      ############################################
+      #  Thiết lập an toàn cho Cluster 1 node
+      #    (vì replication > 1 sẽ gây lỗi)
+      ############################################
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      ############################################
+      #  Giá trị mặc định của Broker & Thiết lập tiện ích
+      ############################################
+      # Tăng tốc khởi động consumer group
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # Tự động tạo topic nếu chưa tồn tại
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+      # Số partition mặc định cho mỗi topic
+      KAFKA_NUM_PARTITIONS: 1
+
+    volumes:
+      - ./docker/kafka_data:/var/lib/kafka/data
+
+  kafka-ui:
+    container_name: kafka-ui
+    image: ghcr.io/kafbat/kafka-ui:latest
+    ports:
+      - "8070:8080"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092  # Dùng tên mạng Docker nội bộ
+      DYNAMIC_CONFIG_ENABLED: 'true'
+    restart: unless-stopped
+
 volumes:
   mysql_data:

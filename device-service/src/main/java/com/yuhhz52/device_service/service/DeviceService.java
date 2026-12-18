@@ -4,18 +4,16 @@ import com.yuhhz52.device_service.dto.DeviceDto;
 import com.yuhhz52.device_service.entity.Device;
 import com.yuhhz52.device_service.exception.DeviceNotFoundException;
 import com.yuhhz52.device_service.repository.DeviceRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class DeviceService {
 
     private final DeviceRepository deviceRepository;
-
-    public DeviceService(DeviceRepository deviceRepository) {
-        this.deviceRepository = deviceRepository;
-    }
 
     public DeviceDto getDeviceById(Long id) {
         Device device = deviceRepository.findById(id)

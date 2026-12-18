@@ -3,8 +3,8 @@ spring:
     name: user-service
   datasource:
     url: jdbc:mysql://localhost:3306/energy_tracker
-    username: huy_user
-    password: huy_password
+    username: root
+    password: password
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:

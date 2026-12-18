@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: ingestion-service
+
+  # Kafka
+  kafka:
+    bootstrap-servers: localhost:9094
+    template:
+      default-topic: energy-usage
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+server:
+  port: 8082
+
+simulation:
+  endpoint: http://localhost:8082/api/v1/ingestion
+  initial-delay-ms: 1000
+  fixed-delay-ms: 5000
+  device:
+    min-id: 1
+    max-id: 10
+  continuous:
+    enabled: false
+  parallel:
+    enabled: false
