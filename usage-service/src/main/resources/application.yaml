@@ -1,3 +1,35 @@
 spring:
   application:
     name: usage-service
+
+  kafka:
+    bootstrap-servers: localhost:9094
+    consumer:
+      group-id: usage-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.type.mapping: energyUsageEvent:com.yuhhz52.kafka.event.EnergyUsageEvent
+        spring.json.trusted.packages: "com.yuhhz52.kafka.event"
+    template:
+      default-topic: energy-alerts
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+influx:
+  url: http://localhost:8087
+  token: my-super-secret-auth-token
+  org: energy-org
+  bucket: usage-bucket
+
+device:
+  service:
+    url: http://localhost:8081/api/v1/device
+
+user:
+  service:
+    url: http://localhost:8080/api/v1/user
+
+server:
+  port: 8083

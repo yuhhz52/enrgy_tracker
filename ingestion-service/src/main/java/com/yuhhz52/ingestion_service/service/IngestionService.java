@@ -24,7 +24,7 @@ public class IngestionService {
                 .timestamp(energyUsageEvent.timestamp())
                 .build();
 
-        kafkaTemplate.send("energy-usage-topic", event);
+        kafkaTemplate.send("energy-usage", event);
         log.info("Ingested energy usage event: {}", event);
     }
 
