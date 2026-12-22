@@ -1,10 +1,8 @@
 spring:
-  application:
-    name: insight-service
   ai:
     ollama:
       chat:
-        model: deepseek-coder
+        model: qwen2.5:1.5b
       init:
         pull-model-strategy: never
 
