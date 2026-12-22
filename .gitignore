@@ -46,5 +46,4 @@ logs/
 
 #Excluded dirs
 influxdb_data/
-influxdb_config/
 volume-data/
