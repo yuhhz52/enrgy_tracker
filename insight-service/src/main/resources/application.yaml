@@ -1,0 +1,27 @@
+spring:
+  ai:
+    ollama:
+      chat:
+        model: qwen2.5:1.5b
+      init:
+        pull-model-strategy: never
+
+server:
+  port: 8085
+
+# Actuator & Prometheus (scraped by Prometheus in docker-compose)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+usage:
+  service:
+    url: http://localhost:8083/api/v1/usage
