@@ -17,7 +17,7 @@ public class InsightServiceRoutes {
     public RouterFunction<ServerResponse> insightServiceRoute() {
         return route("insight-service")
                 .route(RequestPredicates.path("/api/v1/insight/**"), http())
-                .before(uri("http://localhost:8083"))
+                .before(uri("http://localhost:8085"))
                 .build();
     }
 }
