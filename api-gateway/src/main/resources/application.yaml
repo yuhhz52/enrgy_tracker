@@ -1,9 +1,18 @@
 spring:
   application:
     name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8091/realms/etracker-security-realm
 
 server:
   port: 9000
+
+security:
+  excluded:
+    urls: /actuator/**, /swagger-ui/**, /v3/api-docs/**
 
 # Actuator & Prometheus
 management:
@@ -34,3 +43,7 @@ resilience4j:
         waitDurationInOpenState: 5s
         permittedNumberOfCallsInHalfOpenState: 2
         automaticTransitionFromOpenToHalfOpenEnabled: true
+
+keycloak:
+  auth:
+    jwk-set-uri: http://localhost:8091/realms/etracker-security-realm/protocol/openid-connect/certs
