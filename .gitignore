@@ -46,4 +46,4 @@ logs/
 
 #Excluded dirs
 influxdb_data/
-volume-data/
+docker/mysql_keycloak_data/
