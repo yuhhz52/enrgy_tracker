@@ -12,7 +12,7 @@ server:
 
 security:
   excluded:
-    urls: /actuator/**, /swagger-ui/**, /v3/api-docs/**
+    urls: /actuator/**,/swagger-ui/**,/swagger-ui.html,/v3/api-docs/**,/swagger-resources/**,/webjars/**,/docs/**,/error
 
 # Actuator & Prometheus
 management:
@@ -47,3 +47,14 @@ resilience4j:
 keycloak:
   auth:
     jwk-set-uri: http://localhost:8091/realms/etracker-security-realm/protocol/openid-connect/certs
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: User Service
+        url: /docs/user-service/v3/api-docs
+      - name: Device Service
+        url: /docs/device-service/v3/api-docs
