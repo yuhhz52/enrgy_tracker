@@ -49,4 +49,5 @@ logs/
 #Excluded dirs
 influxdb_data/
 docker/mysql_keycloak_data/
+docker/keycloak/realms
 .env
