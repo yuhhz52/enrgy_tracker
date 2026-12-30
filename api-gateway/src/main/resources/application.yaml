@@ -12,7 +12,7 @@ server:
 
 security:
   excluded:
-    urls: /actuator/**,/swagger-ui/**,/swagger-ui.html,/v3/api-docs/**,/swagger-resources/**,/webjars/**,/docs/**,/error
+    urls: /actuator/**,/swagger-ui/**,/swagger-ui.html,/v3/api-docs/**,/swagger-resources/**,/webjars/**,/docs/**,/fallback/**,/error
 
 # Actuator & Prometheus
 management:
@@ -58,3 +58,9 @@ springdoc:
         url: /docs/user-service/v3/api-docs
       - name: Device Service
         url: /docs/device-service/v3/api-docs
+      - name: Ingestion Service
+        url: /docs/ingestion-service/v3/api-docs
+      - name: Usage Service
+        url: /docs/usage-service/v3/api-docs
+      - name: Insight Service
+        url: /docs/insight-service/v3/api-docs

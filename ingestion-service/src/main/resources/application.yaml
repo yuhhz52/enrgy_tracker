@@ -37,6 +37,6 @@ simulation:
     min-id: 1
     max-id: 10
   continuous:
-    enabled: true
+    enabled: false
   parallel:
-    enabled: true
+    enabled: false

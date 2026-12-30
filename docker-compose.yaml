@@ -10,7 +10,6 @@ services:
     volumes:
       - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
       - db-data:/var/lib/mysql
-      - db-data:/var/log/mysql
 
 
   kafka:
@@ -192,5 +191,4 @@ services:
 
 volumes:
   db-data:
-  kafka-data:
   grafana-data:

@@ -1,5 +1,3 @@
-
-
 [![Contributors](https://img.shields.io/github/contributors/yuhhz52/enrgy_tracker.svg?style=for-the-badge)](https://github.com/yuhhz52/enrgy_tracker/graphs/contributors)
 [![Forks](https://img.shields.io/github/forks/yuhhz52/enrgy_tracker.svg?style=for-the-badge)](https://github.com/yuhhz52/enrgy_tracker/network/members)
 [![Stargazers](https://img.shields.io/github/stars/yuhhz52/enrgy_tracker.svg?style=for-the-badge)](https://github.com/yuhhz52/enrgy_tracker/stargazers)
@@ -7,18 +5,11 @@
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 
-
-
-  
-
-
 # ⚡ Energy Tracker
 
-Hệ thống theo dõi điện năng tiêu thụ, cảnh báo vượt ngưỡng và gợi ý tiết kiệm điện bằng AI chạy cục bộ.   
-Xây dựng theo kiến trúc Spring Boot microservices.   
+Hệ thống theo dõi điện năng tiêu thụ, cảnh báo vượt ngưỡng và gợi ý tiết kiệm điện bằng AI chạy cục bộ.  
+Xây dựng theo kiến trúc Spring Boot microservices.  
 [Báo lỗi](https://github.com/yuhhz52/enrgy_tracker/issues/new?labels=bug) · [Đề xuất tính năng](https://github.com/yuhhz52/enrgy_tracker/issues/new?labels=enhancement)
-
-
 
 Mục lục
 
@@ -36,8 +27,6 @@ Mục lục
 8. [Contact](#contact)
 9. [Acknowledgments](#acknowledgments)
 
-
-
 ## About The Project
 
 Energy Tracker thu thập số liệu điện của thiết bị, lưu chuỗi thời gian, tổng hợp mức tiêu thụ theo người dùng, gửi email khi vượt ngưỡng và dùng mô hình ngôn ngữ cục bộ để viết nhận xét cùng mẹo tiết kiệm điện.
@@ -47,8 +36,8 @@ Luồng dữ liệu:
 1. **Ingestion** nhận bản ghi tiêu thụ (hoặc bộ mô phỏng nội bộ) và đẩy sự kiện lên Kafka topic `energy-usage`.
 2. **Usage** đọc topic đó, ghi điểm đo vào InfluxDB, rồi mỗi 10 giây cộng điện của 1 giờ gần nhất theo từng người dùng.
 3. Nếu tổng vượt `energyAlertingThreshold` và người dùng bật `alerting`, Usage phát sự kiện lên topic `energy-alerts`.
-3. **Alert** nhận sự kiện, gửi email qua Mailpit và lưu trạng thái gửi vào bảng `alert`.
-4. **Insight** lấy tổng điện 3 ngày gần nhất từ Usage và hỏi Ollama (`qwen2.5:1.5b`) để trả về tổng quan hoặc 3 mẹo tiết kiệm.
+4. **Alert** nhận sự kiện, gửi email qua Mailpit và lưu trạng thái gửi vào bảng `alert`.
+5. **Insight** lấy tổng điện 3 ngày gần nhất từ Usage và hỏi Ollama (`qwen2.5:1.5b`) để trả về tổng quan hoặc 3 mẹo tiết kiệm.
 
 ([về đầu trang](#readme-top))
 
@@ -147,8 +136,6 @@ Swagger UI: http://localhost:9000/swagger-ui/index.html (http://localhost:9000/s
 
 ([về đầu trang](#readme-top))
 
-
-
 ## Getting Started
 
 Mỗi service là một project Maven độc lập, có `mvnw`. Chạy hạ tầng bằng Docker Compose, rồi khởi động từng service trên máy host. Các service kết nối MySQL, Kafka và InfluxDB qua `localhost`.
@@ -171,36 +158,36 @@ ollama serve
 
 1. Clone repository
    ```sh
-    git clone https://github.com/yuhhz52/enrgy_tracker.git
-    cd enrgy_tracker
+      git clone https://github.com/yuhhz52/enrgy_tracker.git
+      cd enrgy_tracker
    ```
 2. Khởi động hạ tầng. Lần đầu Keycloak chờ MySQL của nó healthy rồi mới lên.
    ```sh
-    docker compose up -d
+      docker compose up -d
    ```
-3. Chạy từng service (mỗi lệnh một terminal). Chạy `user-service` trước: Flyway của service này tạo bảng `user`, `device` và `alert` mà device-service và alert-service dùng chung.
+3. Chạy từng service (mỗi lệnh một terminal). Mỗi service chạy Flyway cho bảng của chính nó trên cùng database `energy_tracker`: `user-service` tạo `user`, `device-service` tạo `device`, `alert-service` tạo `alert`. Có thể khởi động các service này theo thứ tự bất kỳ.
    ```sh
-    cd user-service && ./mvnw spring-boot:run
-    cd device-service && ./mvnw spring-boot:run
-    cd ingestion-service && ./mvnw spring-boot:run
-    cd usage-service && ./mvnw spring-boot:run
-    cd alert-service && ./mvnw spring-boot:run
-    cd insight-service && ./mvnw spring-boot:run
-    cd api-gateway && ./mvnw spring-boot:run
+      cd user-service && ./mvnw spring-boot:run
+      cd device-service && ./mvnw spring-boot:run
+      cd ingestion-service && ./mvnw spring-boot:run
+      cd usage-service && ./mvnw spring-boot:run
+      cd alert-service && ./mvnw spring-boot:run
+      cd insight-service && ./mvnw spring-boot:run
+      cd api-gateway && ./mvnw spring-boot:run
    ```
 4. Kiểm tra cổng
    | URL | Kỳ vọng |
-    | --- | --- |
-    | http://localhost:9000/actuator/health | Gateway UP. Cổng này public, không cần token |
-    | http://localhost:9000/swagger-ui/index.html | Swagger 5 service: User, Device, Ingestion, Usage, Insight |
-    | http://localhost:8070 | Kafka UI |
-    | http://localhost:8087 | InfluxDB (`admin` / `password123`) |
-    | http://localhost:8025 | Hộp thư Mailpit |
-    | http://localhost:8091 | Keycloak (`admin` / `admin`) |
-    | http://localhost:9090 | Prometheus |
-    | http://localhost:3000 | Grafana (`admin` / `admin`) |
+      | --- | --- |
+      | http://localhost:9000/actuator/health | Gateway UP. Cổng này public, không cần token |
+      | http://localhost:9000/swagger-ui/index.html | Swagger 5 service: User, Device, Ingestion, Usage, Insight |
+      | http://localhost:8070 | Kafka UI |
+      | http://localhost:8087 | InfluxDB (`admin` / `password123`) |
+      | http://localhost:8025 | Hộp thư Mailpit |
+      | http://localhost:8091 | Keycloak (`admin` / `admin`) |
+      | http://localhost:9090 | Prometheus |
+      | http://localhost:3000 | Grafana (`admin` / `admin`) |
 
-`ingestion-service` bật sẵn hai bộ mô phỏng (`simulation.continuous.enabled` và `simulation.parallel.enabled`). Chúng POST dữ liệu giả mỗi 5 giây cho `deviceId` từ 1 đến 10. Tắt trong `ingestion-service/src/main/resources/application.yaml` nếu chỉ muốn dữ liệu thật.
+`ingestion-service` mặc định tắt hai bộ mô phỏng (`simulation.continuous.enabled` và `simulation.parallel.enabled`). Để bật dữ liệu giả, đổi thành `true` trong `ingestion-service/src/main/resources/application.yaml` (mỗi 5 giây, `deviceId` 1–10).
 
 Thông tin kết nối mặc định nằm trong từng `application.yaml` và `docker-compose.yaml`:
 
@@ -215,8 +202,6 @@ Thông tin kết nối mặc định nằm trong từng `application.yaml` và `
 | Grafana / Prometheus | http://localhost:3000 , http://localhost:9090 |
 
 ([về đầu trang](#readme-top))
-
-
 
 ## Usage
 
@@ -347,44 +332,6 @@ Khi tổng điện 1 giờ của user vượt ngưỡng, alert-service gửi mai
 
 ([về đầu trang](#readme-top))
 
-
-
-## Known issues
-
-Những điểm dưới đây là lệch giữa cấu hình và hành vi thực tế, đọc từ source hiện tại.
-
-1. **Alert consumer thiếu trusted packages.** `usage-service` khai báo `spring.json.trusted.packages=com.yuhhz52.kafka.event`. `alert-service` chỉ có `spring.json.type.mapping` cho `AlertingEvent`, không khai báo trusted packages. Consumer alert có thể từ chối message.
-2. **Schema nằm một chỗ.** Chỉ `user-service` chạy Flyway. `device-service` và `alert-service` dùng `ddl-auto: none` trên cùng database. Chưa chạy user-service thì hai service kia không có bảng.
-3. **Volume MySQL gắn hai lần.** `db-data` được mount vào cả `/var/lib/mysql` và `/var/log/mysql`. Volume tên `kafka-data` được khai báo nhưng Kafka thực tế dùng bind mount `./docker/kafka_data`.
-4. **Mô phỏng bật mặc định.** Ingestion tự POST dữ liệu giả mỗi 5 giây cho `deviceId` 1–10. Dữ liệu này vào Kafka kể cả khi chưa có thiết bị tương ứng trong MySQL.
-5. **Chưa có `LICENSE`.**
-
-([về đầu trang](#readme-top))
-
-
-
-## Roadmap
-
-- [x] CRUD người dùng và thiết bị
-- [x] Ingestion qua Kafka và lưu InfluxDB
-- [x] Cảnh báo ngưỡng theo giờ, gửi email qua Mailpit
-- [x] Insight cục bộ với Ollama
-- [x] API Gateway, circuit breaker cho user-service, route insight tới cổng 8085
-- [x] Bộ mô phỏng dữ liệu liên tục
-- [x] Actuator Prometheus và dashboard Grafana
-- [x] OAuth2 resource server trên gateway
-- [x] Commit realm Keycloak `etracker-security-realm` để gateway cấp token được
-- [x] Đưa usage-service ra gateway và Swagger
-- [x] Đầy đủ Swagger cho cả 5 service, fallback OpenAPI khi downstream tắt
-- [ ] Trusted packages cho alert-service
-- [ ] Tách schema device và alert khỏi Flyway của user-service
-
-Xem [issues](https://github.com/yuhhz52/enrgy_tracker/issues) để theo dõi việc đang mở.
-
-([về đầu trang](#readme-top))
-
-
-
 ## Contributing
 
 Mọi góp ý đều có ích. Fork repo, mở pull request, hoặc tạo issue gắn nhãn `enhancement`.
@@ -403,23 +350,15 @@ Giữ thay đổi trong đúng service liên quan. Cấu hình cổng, topic Kaf
 
 ([về đầu trang](#readme-top))
 
-
-
 ## License
 
-Repository chưa kèm file giấy phép. Thêm `LICENSE` trước khi phân phối lại mã nguồn.
-
 ([về đầu trang](#readme-top))
-
-
 
 ## Contact
 
 Dự án: [yuhhz52/enrgy_tracker](https://github.com/yuhhz52/enrgy_tracker)
 
 ([về đầu trang](#readme-top))
-
-
 
 ## Acknowledgments
 
