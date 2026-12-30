@@ -129,7 +129,7 @@ Swagger UI: http://localhost:9000/swagger-ui/index.html (http://localhost:9000/s
 * Spring Cloud Gateway MVC `2026.0.1`, Resilience4j, OAuth2 Resource Server
 * Springdoc OpenAPI `3.0.2` trên gateway, user-service và device-service
 * Spring AI `2.1.1` với Ollama
-* Spring Data JPA, Flyway (chỉ user-service), Spring Kafka
+* Spring Data JPA, Flyway, Spring Kafka
 * Micrometer Prometheus trên mọi service
 * InfluxDB Java client 8.0.0
 * Keycloak, Prometheus, Grafana
