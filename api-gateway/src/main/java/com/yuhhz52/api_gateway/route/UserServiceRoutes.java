@@ -26,15 +26,15 @@ public class UserServiceRoutes {
                 .before(uri("http://localhost:8080"))
                 .filter(CircuitBreakerFilterFunctions.circuitBreaker(
                         "userServiceCircuitBreaker",
-                        URI.create("forward:/fallbackRoute")
+                        URI.create("forward:/fallback/user-service")
                 ))
                 .build();
     }
 
     @Bean
     public RouterFunction<ServerResponse> userFallbackRoute() {
-        return route("fallbackRoute")
-                .route(RequestPredicates.path("/fallbackRoute"),
+        return route("user-service-fallback")
+                .route(RequestPredicates.path("/fallback/user-service"),
                         request-> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
                                 .body("User service is down"))
                 .build();
@@ -47,6 +47,11 @@ public class UserServiceRoutes {
                         http())
                 .before(uri("http://localhost:8080"))
                 .filter(setPath("/v3/api-docs"))
+                .filter(CircuitBreakerFilterFunctions.circuitBreaker(
+                        "userServiceApiDocs",
+                        URI.create("forward:" + ApiDocsFallbackRoute.FALLBACK_PATH)
+                ))
+                .onError(Exception.class, (ex, request) -> ApiDocsFallbackRoute.unavailableSpec())
                 .build();
     }
 

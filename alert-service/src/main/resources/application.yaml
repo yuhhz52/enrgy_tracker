@@ -15,6 +15,10 @@ spring:
       ddl-auto: none
     show-sql: true
 
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
 
   kafka:
     bootstrap-servers: localhost:9094
@@ -24,6 +28,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.type.mapping: alertingEvent:com.yuhhz52.kafka.event.AlertingEvent
+        spring.json.trusted.packages: "com.yuhhz52.kafka.event"
 
   mail:
     host: localhost

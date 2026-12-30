@@ -30,7 +30,9 @@ out/
 
 ### VS Code ###
 .vscode/
-
+.cursor/
+.claude/
+/AGENTS.md
 ### OS & Miscellaneous ###
 .DS_Store
 Thumbs.db
@@ -47,3 +49,4 @@ logs/
 #Excluded dirs
 influxdb_data/
 docker/mysql_keycloak_data/
+.env
