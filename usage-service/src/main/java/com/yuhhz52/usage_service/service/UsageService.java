@@ -23,6 +23,8 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -51,6 +53,13 @@ public class UsageService {
         this.userClient = userClient;
         this.kafkaTemplate = kafkaTemplate;
     }
+    // Làm tròn tổng để tránh lỗi biểu diễn double (vd 109.16999999999999 -> 109.17)
+    private static double round2(double value) {
+        return BigDecimal.valueOf(value)
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue();
+    }
+
     // nhan su kien tu Kafka topic "energy-usage" va ghi vao InfluxDB
     @KafkaListener(topics = "energy-usage", groupId = "usage-service")
     public void energyUsageEvent(EnergyUsageEvent energyUsageEvent) {
@@ -86,13 +95,13 @@ public class UsageService {
         for (FluxTable table : tables) {
             for (FluxRecord record : table.getRecords()) {
                 String deviceIdStr = (String) record.getValueByKey("deviceId");
-                Double energyConsumed = record.getValueByKey("_value") instanceof Number ?
+                double energyConsumed = record.getValueByKey("_value") instanceof Number ?
                         ((Number) record.getValueByKey("_value")).doubleValue() : 0.0;
 
                 deviceEnergies.add(
                         DeviceEnergy.builder()
                                 .deviceId(Long.valueOf(deviceIdStr))
-                                .energyConsumed(energyConsumed)
+                                .energyConsumed(round2(energyConsumed))
                                 .build()
                 );
             }
@@ -130,8 +139,12 @@ public class UsageService {
         for (final Long userId : userIds) {
             try {
                 UserDto user = userClient.getUserById(userId);
-                if (user == null || user.id() == null || !user.alerting()) {
-                    log.warn("User not found or alerting disabled for ID: {}", userId);
+                if (user == null || user.id() == null) {
+                    log.warn("User not found for ID: {}", userId);
+                    continue;
+                }
+                if (!user.alerting()) {
+                    log.debug("Alerting disabled for user ID: {}", userId);
                     continue;
                 }
                 userThresholdMap.put(userId, user.energyAlertingThreshold());
@@ -147,19 +160,20 @@ public class UsageService {
             final Double threshold = userThresholdMap.get(userId);
             final List<DeviceEnergy> devices = userDeviceEnergyMap.get(userId);
 
-            final Double totalConsumption = devices.stream()
+            final double totalConsumption = round2(devices.stream()
                     .mapToDouble(DeviceEnergy::getEnergyConsumed)
-                    .sum();
+                    .sum());
+            final double roundedThreshold = round2(threshold);
 
-            if (totalConsumption > threshold) {
+            if (totalConsumption > roundedThreshold) {
                 log.info("ALERT: User ID {} has exceeded the energy threshold! " +
                                 "Total Consumption: {}, Threshold: {}",
-                        userId, totalConsumption, threshold);
+                        userId, totalConsumption, roundedThreshold);
                 // Put message on kafak alert-topic
                 final AlertingEvent alertingEvent = AlertingEvent.builder()
                         .userId(userId)
                         .message("Energy consumption threshold exceeded")
-                        .threshold(threshold)
+                        .threshold(roundedThreshold)
                         .energyConsumed(totalConsumption)
                         .email(userEmailMap.get(userId))
                         .build();
@@ -167,7 +181,7 @@ public class UsageService {
             } else {
                 log.info("User ID {} is within the energy threshold. " +
                                 "Total Consumption: {}, Threshold: {}",
-                        userId, totalConsumption, threshold);
+                        userId, totalConsumption, roundedThreshold);
             }
         }
 
@@ -233,13 +247,14 @@ public class UsageService {
                     String deviceIdStr = deviceIdObj == null ? null : deviceIdObj.toString();
                     if (deviceIdStr == null) continue;
 
-                    Double energyConsumed = record.getValueByKey("_value") instanceof Number
+                    double energyConsumed = record.getValueByKey("_value") instanceof Number
                             ? ((Number) record.getValueByKey("_value")).doubleValue()
                             : 0.0;
 
                     try {
                         Long deviceId = Long.valueOf(deviceIdStr);
-                        aggregatedMap.put(deviceId, aggregatedMap.getOrDefault(deviceId, 0.0) + energyConsumed);
+                        aggregatedMap.merge(deviceId, energyConsumed,
+                                (existing, added) -> round2(existing + added));
                     } catch (NumberFormatException nfe) {
                         log.warn("Failed to parse deviceId from flux record: {}", deviceIdStr);
                     }

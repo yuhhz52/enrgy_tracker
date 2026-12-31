@@ -6,6 +6,10 @@ spring:
     username: root
     password: password
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 30000
+      # Cho pool khởi động chờ MySQL sẵn sàng thay vì fail-fast ngay lần đầu
+      initialization-fail-timeout: 120000
 
   jpa:
     hibernate:
@@ -15,6 +19,13 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+    # user-service giữ bảng lịch sử mặc định (đã chứa V1__user_table trên DB hiện tại);
+    # device/alert-service dùng bảng riêng để tránh lệch checksum V1 khi dùng chung DB
+    table: flyway_schema_history
+    # MySQL trong Docker cần vài giây để sẵn sàng sau khi khởi động lại;
+    # mặc định 0 retry khiến Flyway chết ngay với "Communications link failure"
+    connect-retries: 10
+    connect-retries-interval: 5s
 
 # Actuator & Prometheus (scraped by Prometheus in docker-compose)
 management:

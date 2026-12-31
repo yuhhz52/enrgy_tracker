@@ -10,6 +10,10 @@ spring:
     username: root
     password: password
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 30000
+      # Cho pool khởi động chờ MySQL sẵn sàng thay vì fail-fast ngay lần đầu
+      initialization-fail-timeout: 120000
   jpa:
     hibernate:
       ddl-auto: none
@@ -18,6 +22,17 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+    # 3 service dùng chung DB energy_tracker nhưng mỗi service có V1 riêng;
+    # dùng chung flyway_schema_history sẽ dính "checksum mismatch for migration version 1"
+    table: flyway_schema_history_alert
+    # DB dùng chung đã có bảng của user-service nên schema không trống;
+    # baseline ở 0 để Flyway tạo bảng lịch sử riêng rồi vẫn chạy V1 tạo bảng alert
+    baseline-on-migrate: true
+    baseline-version: "0"
+    # MySQL trong Docker cần vài giây để sẵn sàng sau khi khởi động lại;
+    # mặc định 0 retry khiến Flyway chết ngay với "Communications link failure"
+    connect-retries: 10
+    connect-retries-interval: 5s
 
 
   kafka:
